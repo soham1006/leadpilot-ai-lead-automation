@@ -13,7 +13,7 @@
       "deduplication_correctness": 1.0,
       "idempotency_correctness": 1.0,
       "guardrail_correctness": 0.9722,
-      "avg_latency_ms": 9.0,
+      "avg_latency_ms": 5.06,
       "avg_estimated_cost_usd": 0.0,
       "confusion_matrix": {
         "labels": [
@@ -51,7 +51,7 @@
       "deduplication_correctness": 1.0,
       "idempotency_correctness": 1.0,
       "guardrail_correctness": 1.0,
-      "avg_latency_ms": 8.97,
+      "avg_latency_ms": 3.93,
       "avg_estimated_cost_usd": 0.0,
       "confusion_matrix": {
         "labels": [

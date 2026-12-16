@@ -16,7 +16,7 @@
 | Deduplication Correctness | 100.0% | 100.0% | +0.0% |
 | Idempotency Correctness | 100.0% | 100.0% | +0.0% |
 | Guardrail Correctness | 97.2% | 100.0% | +2.8% |
-| Avg Latency / Lead (ms) | 9.0 | 8.97 | -0.03 |
+| Avg Latency / Lead (ms) | 5.06 | 3.93 | -1.13 |
 | Est. Cost / Lead (USD) | $0.000000 | $0.000000 | $0.000000 |
 
 ## 2. Prompt v1 Failures Observed

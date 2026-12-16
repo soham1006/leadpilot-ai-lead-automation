@@ -17,6 +17,7 @@ class QualificationService:
         lead_input: NormalizedLeadInput,
         prompt_version: str | None = None,
         previously_asked: list[str] | None = None,
+        model_override: str | None = None,
     ) -> tuple[QualificationExtraction, ValidationResult, GuardrailAssessment]:
         guardrail = GuardrailService.inspect_inbound(lead_input.message)
         extraction, validation = self.llm_service.extract_qualification(
@@ -24,5 +25,6 @@ class QualificationService:
             prompt_version=prompt_version,
             previously_asked=previously_asked or [],
             guardrail=guardrail,
+            model_override=model_override,
         )
         return extraction, validation, guardrail

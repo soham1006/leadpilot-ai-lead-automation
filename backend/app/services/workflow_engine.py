@@ -170,6 +170,7 @@ class WorkflowEngine:
                 lead_input=normalized,
                 prompt_version=active_prompt,
                 previously_asked=previously_asked,
+                model_override=overrides.get("llm_model"),
             )
             qual_status = "retried" if validation.repaired else "completed"
             stage_statuses["qualify"] = qual_status

@@ -89,7 +89,7 @@ uv venv backend\.venv
 uv pip install --python backend\.venv\Scripts\python.exe -r backend\requirements.txt
 
 $env:PYTHONPATH = "$(Get-Location)\backend;$(Get-Location)"
-backend\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+backend\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8001
 ```
 On startup, SQLite (`leadpilot.db`) is initialized automatically and seeded with clearly labelled synthetic demo leads if empty.
 
@@ -139,7 +139,7 @@ See [evaluation/failure_analysis.md](evaluation/failure_analysis.md) for the com
 
 ### Instagram DM Webhook
 ```bash
-curl -X POST http://localhost:8000/api/webhooks/instagram \
+curl -X POST http://localhost:8001/api/webhooks/instagram \
   -H "Content-Type: application/json" \
   -d '{
     "source": "instagram",
@@ -154,7 +154,7 @@ curl -X POST http://localhost:8000/api/webhooks/instagram \
 
 ### Website Enquiry Form
 ```bash
-curl -X POST http://localhost:8000/api/webhooks/website \
+curl -X POST http://localhost:8001/api/webhooks/website \
   -H "Content-Type: application/json" \
   -d '{
     "source": "website",

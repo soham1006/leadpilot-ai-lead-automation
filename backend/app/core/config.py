@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     # Provider-independent LLM settings (never hardcode secrets)
     llm_provider: Literal["none", "openai", "gemini", "openai_compatible"] = Field(default="none")
     llm_api_key: str = Field(default="")
-    llm_model: str = Field(default="gemini-2.5-flash")
+    llm_model: str = Field(default="gemini-3.5-flash-lite")
     llm_base_url: str = Field(default="")
     llm_timeout_seconds: float = Field(default=20.0, ge=1.0, le=120.0)
     llm_max_retries: int = Field(default=2, ge=0, le=5)
@@ -42,11 +42,22 @@ class Settings(BaseSettings):
     max_followups_per_lead: int = Field(default=3, ge=1, le=10)
 
     # CORS
-    cors_origins: str = Field(default="http://localhost:5173,http://127.0.0.1:5173")
+    cors_origins: str = Field(
+        default="http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173"
+    )
+
+    @property
+    def effective_llm_provider(self) -> str:
+        if self.llm_provider != "none":
+            return self.llm_provider
+        key = self.llm_api_key.strip()
+        if key.startswith("AIza"):
+            return "gemini"
+        return "none"
 
     @property
     def active_llm_mode(self) -> str:
-        if self.llm_provider != "none" and self.llm_api_key.strip():
+        if self.effective_llm_provider != "none" and self.llm_api_key.strip():
             return "live_llm"
         return "deterministic_fallback"
 

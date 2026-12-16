@@ -13,6 +13,7 @@ for p in (str(BACKEND_DIR), str(PROJECT_ROOT)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from app.core.config import get_settings  # noqa: E402
 from app.core.logging import mask_email, mask_phone, mask_pii_in_dict  # noqa: E402
 from app.core.state_machine import InvalidStateTransitionError, LeadStatus, validate_transition  # noqa: E402
 from app.database.session import build_engine, get_db, init_db  # noqa: E402
@@ -21,7 +22,11 @@ from app.models.lead import AuditLog, FollowUpMessage, HumanReviewTask, Lead  # 
 
 
 @pytest.fixture()
-def client(tmp_path):
+def client(tmp_path, monkeypatch):
+    # Keep unit/integration test suite hermetic and deterministic regardless of local .env
+    monkeypatch.setenv("LLM_PROVIDER", "none")
+    monkeypatch.setenv("LLM_API_KEY", "")
+    get_settings.cache_clear()
     db_file = tmp_path / "test_leadpilot.db"
     engine = build_engine(f"sqlite:///{db_file.as_posix()}")
     init_db(engine)

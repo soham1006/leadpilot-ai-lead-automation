@@ -223,19 +223,23 @@ class LLMService:
         prompt_version: str | None = None,
         previously_asked: list[str] | None = None,
         guardrail: GuardrailAssessment | None = None,
+        model_override: str | None = None,
     ) -> tuple[QualificationExtraction, ValidationResult]:
         version = prompt_version or self.settings.prompt_version
+        active_model = model_override or self.settings.llm_model
         prompts = load_prompt_pack(version)
         guardrail = guardrail or GuardrailService.inspect_inbound(lead_input.message)
         previously_asked = previously_asked or []
 
         started = time.perf_counter()
+        live_errors: list[str] = []
 
         # Live LLM path if API key and provider are configured
         if self.settings.active_llm_mode == "live_llm":
-            result = self._try_live_llm(
+            result, live_errors = self._try_live_llm(
                 lead_input=lead_input,
                 version=version,
+                active_model=active_model,
                 prompts=prompts,
                 previously_asked=previously_asked,
                 guardrail=guardrail,
@@ -251,17 +255,19 @@ class LLMService:
             previously_asked=previously_asked,
             guardrail=guardrail,
             started=started,
+            prior_errors=live_errors,
         )
 
     def _try_live_llm(
         self,
         lead_input: NormalizedLeadInput,
         version: str,
+        active_model: str,
         prompts: dict[str, str],
         previously_asked: list[str],
         guardrail: GuardrailAssessment,
         started: float,
-    ) -> tuple[QualificationExtraction, ValidationResult] | None:
+    ) -> tuple[tuple[QualificationExtraction, ValidationResult] | None, list[str]]:
         user_prompt = prompts["extraction_user_template"].format(
             source=lead_input.source,
             event_type=lead_input.event_type,
@@ -288,10 +294,14 @@ class LLMService:
         for attempt in range(1, max_attempts + 1):
             attempts = attempt
             try:
-                if attempt == 1 or not raw_response_text:
+                if attempt == 1 and lead_input.simulate_malformed_llm:
+                    raw_response_text = '{"full_name": "Simulated", "budget_amount": "five lakhs", "clarifying_questions": "bad"}'
+                    in_tok, out_tok = 0, 0
+                elif attempt == 1 or not raw_response_text:
                     raw_response_text, in_tok, out_tok = self._call_provider(
                         system_prompt=prompts["extraction_system"],
                         user_prompt=user_prompt,
+                        model_override=active_model,
                     )
                 else:
                     repaired = True
@@ -303,6 +313,7 @@ class LLMService:
                     raw_response_text, in_tok, out_tok = self._call_provider(
                         system_prompt=prompts["repair_system"],
                         user_prompt=repair_user,
+                        model_override=active_model,
                     )
 
                 total_input_tokens += in_tok
@@ -319,33 +330,56 @@ class LLMService:
                     + (total_output_tokens / 1_000_000) * EST_OUTPUT_COST_PER_1M,
                     6,
                 )
-                return parsed, ValidationResult(
-                    is_valid=True,
-                    attempts=attempts,
-                    repaired=repaired,
-                    used_fallback=False,
-                    errors=errors,
-                    llm_mode="live_llm",
-                    model_version=self.settings.llm_model,
-                    prompt_version=version,
-                    latency_ms=latency_ms,
-                    estimated_cost_usd=est_cost,
-                )
+                return (
+                    parsed,
+                    ValidationResult(
+                        is_valid=True,
+                        attempts=attempts,
+                        repaired=repaired,
+                        used_fallback=False,
+                        errors=errors,
+                        llm_mode="live_llm",
+                        model_version=active_model,
+                        prompt_version=version,
+                        latency_ms=latency_ms,
+                        estimated_cost_usd=est_cost,
+                    ),
+                ), errors
             except (ValidationError, json.JSONDecodeError, ValueError) as exc:
                 errors.append(f"Attempt {attempt} schema/JSON error: {str(exc)[:220]}")
                 logger.warning("LLM extraction validation failed on attempt %d: %s", attempt, exc)
+            except httpx.TimeoutException as exc:
+                errors.append(f"Attempt {attempt} timeout error: {str(exc)[:220]}")
+                logger.warning("LLM provider timeout on attempt %d: %s", attempt, exc)
+                if attempt < max_attempts:
+                    time.sleep(0.5 * attempt)
+            except httpx.HTTPStatusError as exc:
+                status_code = exc.response.status_code
+                errors.append(f"Attempt {attempt} HTTP {status_code}: {exc.response.text[:180]}")
+                logger.error("LLM provider HTTP %d on attempt %d", status_code, attempt)
+                if status_code in {429, 500, 502, 503, 504} and attempt < max_attempts:
+                    time.sleep(0.75 * attempt)
+                elif status_code in {400, 401, 403, 404}:
+                    break
             except Exception as exc:
                 errors.append(f"Attempt {attempt} provider error: {str(exc)[:220]}")
                 logger.error("LLM provider call failed on attempt %d: %s", attempt, exc)
+                if attempt < max_attempts:
+                    time.sleep(0.5 * attempt)
 
         logger.warning("Exhausted live LLM retries; falling back to deterministic extractor.")
-        return None
+        return None, errors
 
-    def _call_provider(self, system_prompt: str, user_prompt: str) -> tuple[str, int, int]:
+    def _call_provider(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        model_override: str | None = None,
+    ) -> tuple[str, int, int]:
         """Call OpenAI-compatible or Gemini REST API cleanly via httpx."""
-        provider = self.settings.llm_provider
+        provider = self.settings.effective_llm_provider
         api_key = self.settings.llm_api_key.strip()
-        model = self.settings.llm_model
+        model = model_override or self.settings.llm_model
         timeout = self.settings.llm_timeout_seconds
 
         if provider in {"openai", "openai_compatible"}:
@@ -431,8 +465,9 @@ class LLMService:
         previously_asked: list[str],
         guardrail: GuardrailAssessment,
         started: float,
+        prior_errors: list[str] | None = None,
     ) -> tuple[QualificationExtraction, ValidationResult]:
-        errors: list[str] = []
+        errors: list[str] = list(prior_errors or [])
         attempts = 1
         repaired = False
 

@@ -8,7 +8,7 @@ SECURITY & PROMPT-INJECTION POLICY:
 
 GROUNDING & NULL-PRESERVATION RULES:
 1. Preserve unknown information as null. NEVER invent or infer an unstated budget, email, phone, company, timeline, or authority level.
-2. Quote verbatim substrings in "evidence_quotes" for business_need, budget, timeline, and decision_maker_status whenever present.
+2. Quote verbatim substrings in "evidence_quotes" for business_need, budget, timeline, decision_maker, and service_fit whenever present.
 3. Understand English, Hindi-English (Hinglish), and informal shorthand:
    - Currency: "5 lakhs" / "5L" / "5 lac" -> budget_amount: 500000, budget_currency: "INR". "50k USD" / "$50k" -> 50000, "USD".
    - Hinglish phrases: "chahiye" (need), "iss mahine"/"this month" (immediate), "jaldi" (urgent), "humari company" (our company), "founder hu"/"owner hu" (decision maker).
@@ -16,6 +16,42 @@ GROUNDING & NULL-PRESERVATION RULES:
    - Academic projects, college assignments, internships, job applications, vendor pitches, or spam must set "is_student_or_job_or_spam": true.
 5. Detect sensitive cases in "sensitive_flags" (list from: "complaint", "legal_threat", "abusive", "human_request", "urgent_escalation").
 6. Detect opt-out requests ("stop messaging", "unsubscribe", "do not contact", "opt out") via "opt_out_requested": true.
-7. Clarifying questions: generate 1 or 2 concise questions ONLY for missing critical fields (budget, timeline, business_need, contact_info) and NEVER repeat any question listed in "previously_asked_questions". Return [] if no clarification is needed or if sensitive/opt-out/spam.
+7. Clarifying questions: generate 1 or 2 concise questions ONLY for missing critical fields ("business_need", "budget", "timeline", "contact_info") and NEVER repeat any question listed in "previously_asked_questions". Return [] if no clarification is needed or if sensitive/opt-out/spam.
+
+REQUIRED JSON SCHEMA (exact keys & types):
+{
+  "full_name": string | null,
+  "email": string | null,
+  "phone": string | null,
+  "company": string | null,
+  "location": string | null,
+  "service_requirement": string | null,
+  "business_need": string | null,
+  "budget_amount": number | null,
+  "budget_currency": string | null,
+  "budget_text": string | null,
+  "project_timeline": string | null,
+  "timeline_urgency": "immediate" | "near_term" | "exploratory" | "unspecified",
+  "decision_maker_status": "confirmed" | "influencer" | "non_decision_maker" | "unknown",
+  "decision_making_authority": string | null,
+  "contact_preference": string | null,
+  "additional_context": string | null,
+  "missing_critical_info": string[],
+  "clarifying_questions": string[],
+  "qualification_completeness": number,
+  "evidence_quotes": {
+    "business_need": string | null,
+    "budget": string | null,
+    "timeline": string | null,
+    "decision_maker": string | null,
+    "service_fit": string | null
+  },
+  "is_student_or_job_or_spam": boolean,
+  "non_commercial_reason": string | null,
+  "sensitive_flags": string[],
+  "injection_detected": boolean,
+  "opt_out_requested": boolean,
+  "language_detected": string
+}
 
 Return ONLY raw JSON without markdown fences.

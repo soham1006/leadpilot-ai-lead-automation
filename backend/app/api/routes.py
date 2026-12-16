@@ -573,7 +573,7 @@ def get_system_settings(db: Session = Depends(get_db)):
     overrides = load_runtime_overrides(db)
     return SystemSettingsOut(
         app_env=settings.app_env,
-        llm_provider=settings.llm_provider,
+        llm_provider=settings.effective_llm_provider,
         llm_model=overrides.get("llm_model", settings.llm_model),
         llm_mode=settings.active_llm_mode,
         api_key_configured=bool(settings.llm_api_key.strip()),

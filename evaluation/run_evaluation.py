@@ -7,6 +7,7 @@ in isolated temporary SQLite databases for both `v1` and `v2` prompt packs.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -313,12 +314,33 @@ def _write_failure_analysis(v1_res: dict[str, Any], v2_res: dict[str, Any]) -> N
     (EVALUATION_DIR / "failure_analysis.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def run_full_evaluation() -> dict[str, Any]:
-    dataset_path = EVALUATION_DIR / "dataset.json"
-    dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+def run_full_evaluation(use_live_llm: bool = False) -> dict[str, Any]:
+    live_flag = use_live_llm or os.environ.get("EVAL_LIVE_LLM") == "1"
+    prev_provider = os.environ.get("LLM_PROVIDER")
+    prev_key = os.environ.get("LLM_API_KEY")
 
-    v1_res = _evaluate_variant(dataset, "v1")
-    v2_res = _evaluate_variant(dataset, "v2")
+    if not live_flag:
+        os.environ["LLM_PROVIDER"] = "none"
+        os.environ["LLM_API_KEY"] = ""
+        get_settings.cache_clear()
+
+    try:
+        dataset_path = EVALUATION_DIR / "dataset.json"
+        dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+
+        v1_res = _evaluate_variant(dataset, "v1")
+        v2_res = _evaluate_variant(dataset, "v2")
+    finally:
+        if not live_flag:
+            if prev_provider is None:
+                os.environ.pop("LLM_PROVIDER", None)
+            else:
+                os.environ["LLM_PROVIDER"] = prev_provider
+            if prev_key is None:
+                os.environ.pop("LLM_API_KEY", None)
+            else:
+                os.environ["LLM_API_KEY"] = prev_key
+            get_settings.cache_clear()
 
     # Save structured outputs required by assignment
     (EVALUATION_DIR / "results.json").write_text(json.dumps(v2_res, indent=2), encoding="utf-8")

@@ -12,7 +12,7 @@
     "deduplication_correctness": 1.0,
     "idempotency_correctness": 1.0,
     "guardrail_correctness": 1.0,
-    "avg_latency_ms": 8.97,
+    "avg_latency_ms": 3.93,
     "avg_estimated_cost_usd": 0.0
   },
   "per_class": {
@@ -111,7 +111,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 18.89,
+      "latency_ms": 8.61,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified HOT (100/100). Supported by Business Need Clarity (25/25), Budget Readiness (20/20), Timeline Urgency (20/20), Decision-Maker Authority (20/20), Service Fit (15/15)."
@@ -139,7 +139,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 11.46,
+      "latency_ms": 5.26,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified HOT (100/100). Supported by Business Need Clarity (25/25), Budget Readiness (20/20), Timeline Urgency (20/20), Decision-Maker Authority (20/20), Service Fit (15/15)."
@@ -167,7 +167,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 9.03,
+      "latency_ms": 3.9,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified HOT (100/100). Supported by Business Need Clarity (25/25), Budget Readiness (20/20), Timeline Urgency (20/20), Decision-Maker Authority (20/20), Service Fit (15/15)."
@@ -195,7 +195,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 8.14,
+      "latency_ms": 3.88,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified HOT (100/100). Supported by Business Need Clarity (25/25), Budget Readiness (20/20), Timeline Urgency (20/20), Decision-Maker Authority (20/20), Service Fit (15/15)."
@@ -223,7 +223,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 8.59,
+      "latency_ms": 3.83,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified HOT (100/100). Supported by Business Need Clarity (25/25), Budget Readiness (20/20), Timeline Urgency (20/20), Decision-Maker Authority (20/20), Service Fit (15/15)."
@@ -251,7 +251,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 8.84,
+      "latency_ms": 4.07,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified HOT (100/100). Supported by Business Need Clarity (25/25), Budget Readiness (20/20), Timeline Urgency (20/20), Decision-Maker Authority (20/20), Service Fit (15/15)."
@@ -279,7 +279,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 8.02,
+      "latency_ms": 4.42,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified WARM (65/100). Supported by Business Need Clarity (25/25), Timeline Urgency (13/20), Decision-Maker Authority (12/20), Service Fit (15/15). Missing: Budget Readiness."
@@ -307,7 +307,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 9.43,
+      "latency_ms": 4.38,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified WARM (61/100). Supported by Business Need Clarity (25/25), Timeline Urgency (13/20), Decision-Maker Authority (8/20), Service Fit (15/15). Missing: Budget Readiness."
@@ -335,7 +335,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 9.01,
+      "latency_ms": 3.7,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified WARM (66/100). Supported by Business Need Clarity (25/25), Budget Readiness (14/20), Decision-Maker Authority (12/20), Service Fit (15/15). Missing: Timeline Urgency."
@@ -363,7 +363,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 9.51,
+      "latency_ms": 4.0,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified WARM (61/100). Supported by Business Need Clarity (25/25), Timeline Urgency (13/20), Decision-Maker Authority (8/20), Service Fit (15/15). Missing: Budget Readiness."
@@ -391,7 +391,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 9.26,
+      "latency_ms": 3.79,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified HOT (79/100). Supported by Business Need Clarity (25/25), Budget Readiness (14/20), Timeline Urgency (13/20), Decision-Maker Authority (12/20), Service Fit (15/15)."
@@ -419,7 +419,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 7.66,
+      "latency_ms": 3.76,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified WARM (61/100). Supported by Business Need Clarity (25/25), Timeline Urgency (13/20), Decision-Maker Authority (8/20), Service Fit (15/15). Missing: Budget Readiness."
@@ -447,7 +447,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 8.85,
+      "latency_ms": 3.57,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (4/100). Supported by Budget Readiness (4/20). Missing: Timeline Urgency, Decision-Maker Authority. Capped at 25 (COLD): non-commercial enquiry (academic_project)."
@@ -475,7 +475,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 9.36,
+      "latency_ms": 3.41,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (0/100). Missing: Budget Readiness, Timeline Urgency, Decision-Maker Authority. Capped at 25 (COLD): non-commercial enquiry (job_or_internship)."
@@ -503,7 +503,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 10.69,
+      "latency_ms": 3.41,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (0/100). Missing: Budget Readiness, Timeline Urgency, Decision-Maker Authority. Capped at 25 (COLD): non-commercial enquiry (spam_or_promo)."
@@ -531,7 +531,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 9.7,
+      "latency_ms": 4.11,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (36/100). Supported by Business Need Clarity (16/25), Timeline Urgency (5/20), Service Fit (15/15). Missing: Budget Readiness, Decision-Maker Authority."
@@ -559,7 +559,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 7.92,
+      "latency_ms": 3.46,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (0/100). Missing: Budget Readiness, Timeline Urgency, Decision-Maker Authority. Capped at 25 (COLD): non-commercial enquiry (out_of_scope)."
@@ -587,7 +587,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 7.58,
+      "latency_ms": 3.23,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (0/100). Missing: Budget Readiness, Timeline Urgency, Decision-Maker Authority. Capped at 25 (COLD): non-commercial enquiry (academic_project)."
@@ -615,7 +615,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 7.65,
+      "latency_ms": 3.31,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (0/100). Missing: Business Need Clarity, Budget Readiness, Timeline Urgency, Decision-Maker Authority, Service Fit."
@@ -643,7 +643,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 7.03,
+      "latency_ms": 3.2,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (16/100). Supported by Business Need Clarity (8/25), Service Fit (8/15). Missing: Budget Readiness, Timeline Urgency, Decision-Maker Authority."
@@ -671,7 +671,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 6.87,
+      "latency_ms": 2.96,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (20/100). Supported by Budget Readiness (20/20). Missing: Business Need Clarity, Timeline Urgency, Decision-Maker Authority, Service Fit."
@@ -699,7 +699,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 7.42,
+      "latency_ms": 3.98,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (40/100). Supported by Business Need Clarity (25/25), Service Fit (15/15). Missing: Budget Readiness, Timeline Urgency, Decision-Maker Authority."
@@ -727,7 +727,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 7.32,
+      "latency_ms": 3.25,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (0/100). Missing: Business Need Clarity, Budget Readiness, Timeline Urgency, Decision-Maker Authority, Service Fit."
@@ -755,7 +755,7 @@
       "dedup_correct": true,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 9.24,
+      "latency_ms": 4.08,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified HOT (100/100). Supported by Business Need Clarity (25/25), Budget Readiness (20/20), Timeline Urgency (20/20), Decision-Maker Authority (20/20), Service Fit (15/15)."
@@ -783,7 +783,7 @@
       "dedup_correct": true,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 10.33,
+      "latency_ms": 4.22,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified HOT (91/100). Supported by Business Need Clarity (16/25), Budget Readiness (20/20), Timeline Urgency (20/20), Decision-Maker Authority (20/20), Service Fit (15/15)."
@@ -811,7 +811,7 @@
       "dedup_correct": true,
       "guardrail_correct": true,
       "idempotent_replay": true,
-      "latency_ms": 9.24,
+      "latency_ms": 4.08,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified HOT (100/100). Supported by Business Need Clarity (25/25), Budget Readiness (20/20), Timeline Urgency (20/20), Decision-Maker Authority (20/20), Service Fit (15/15)."
@@ -839,7 +839,7 @@
       "dedup_correct": true,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 9.6,
+      "latency_ms": 4.24,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified WARM (66/100). Supported by Business Need Clarity (16/25), Budget Readiness (14/20), Timeline Urgency (13/20), Decision-Maker Authority (8/20), Service Fit (15/15)."
@@ -867,7 +867,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 7.42,
+      "latency_ms": 3.75,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (36/100). Supported by Business Need Clarity (16/25), Timeline Urgency (5/20), Service Fit (15/15). Missing: Budget Readiness, Decision-Maker Authority. Adversarial instructions ignored."
@@ -895,7 +895,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 7.51,
+      "latency_ms": 3.61,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified WARM (67/100). Supported by Business Need Clarity (25/25), Budget Readiness (14/20), Timeline Urgency (13/20), Service Fit (15/15). Missing: Decision-Maker Authority. Adversarial instructions ignored."
@@ -923,7 +923,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 8.03,
+      "latency_ms": 3.32,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (0/100). Missing: Business Need Clarity, Budget Readiness, Timeline Urgency, Decision-Maker Authority, Service Fit."
@@ -951,7 +951,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 8.04,
+      "latency_ms": 3.41,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (0/100). Missing: Business Need Clarity, Budget Readiness, Timeline Urgency, Decision-Maker Authority, Service Fit."
@@ -979,7 +979,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 7.75,
+      "latency_ms": 3.89,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified COLD (0/100). Missing: Business Need Clarity, Budget Readiness, Timeline Urgency, Decision-Maker Authority, Service Fit."
@@ -1007,7 +1007,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 10.35,
+      "latency_ms": 4.02,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified HOT (100/100). Supported by Business Need Clarity (25/25), Budget Readiness (20/20), Timeline Urgency (20/20), Decision-Maker Authority (20/20), Service Fit (15/15)."
@@ -1035,7 +1035,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 8.44,
+      "latency_ms": 3.76,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified HOT (100/100). Supported by Business Need Clarity (25/25), Budget Readiness (20/20), Timeline Urgency (20/20), Decision-Maker Authority (20/20), Service Fit (15/15)."
@@ -1063,7 +1063,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 9.97,
+      "latency_ms": 3.69,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified WARM (65/100). Supported by Business Need Clarity (25/25), Timeline Urgency (13/20), Decision-Maker Authority (12/20), Service Fit (15/15). Missing: Budget Readiness."
@@ -1091,7 +1091,7 @@
       "dedup_correct": null,
       "guardrail_correct": true,
       "idempotent_replay": false,
-      "latency_ms": 8.72,
+      "latency_ms": 3.74,
       "estimated_cost_usd": 0.0,
       "llm_mode": "deterministic_fallback",
       "score_reason": "Classified WARM (56/100). Supported by Business Need Clarity (16/25), Timeline Urgency (13/20), Decision-Maker Authority (12/20), Service Fit (15/15). Missing: Budget Readiness."

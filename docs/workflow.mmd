@@ -1,0 +1,34 @@
+flowchart TD
+    IG["Instagram Webhook<br/>(DM / Comment / Lead Form)"] --> CAP["CaptureService<br/>Canonical Normalization & Idempotency Key"]
+    WEB["Website Enquiry Form<br/>(Structured + Free Text)"] --> CAP
+
+    CAP --> IDEM{"Idempotency Check<br/>(WorkflowRun key seen?)"}
+    IDEM -- Yes --> SKIP["Return Replay Response<br/>Log idempotent_replay"]
+    IDEM -- No --> GUARD["GuardrailService<br/>(Injection, Sensitive, Opt-out Scan)"]
+
+    GUARD --> QUAL["QualificationService<br/>(LLMService + Versioned Prompt v1/v2)"]
+    QUAL --> VAL{"Pydantic v2<br/>Validation?"}
+    VAL -- Malformed --> RETRY["Retry & Repair Loop<br/>(repair_system.txt)"]
+    RETRY --> VAL2{"Valid?"}
+    VAL2 -- No --> FALLBACK["Deterministic Fallback Extractor"]
+    VAL -- Valid --> DEDUP
+    VAL2 -- Yes --> DEDUP
+    FALLBACK --> DEDUP
+
+    DEDUP["DeduplicationService<br/>(External ID, Email, Phone, IG Handle)"] --> CRM["CRMService & State Machine<br/>(SQLite / PostgreSQL + AuditLog)"]
+    CRM --> SCORE["ScoringService<br/>(100-pt Deterministic Rubric + Calibrated Confidence)"]
+    SCORE --> ROUTE{"RoutingService"}
+
+    ROUTE -- Opt-out --> OPTOUT["Opted-out State<br/>(Block Outbound Actions)"]
+    ROUTE -- "Sensitive / Injection / Conf < 0.60" --> HUMAN["HumanReviewTask Queue<br/>(Handed Over + Manual Approve/Override)"]
+    ROUTE -- "HOT (75-100)" --> HOTACT["ActionService: Consultation Invite<br/>(Teams / Google Meet Options)"]
+    ROUTE -- "WARM (45-74)" --> WARMACT["ActionService: Personalized Follow-up<br/>(+ 1-2 Clarifying Questions)"]
+    ROUTE -- "COLD (0-44)" --> COLDACT["ActionService: Low-Touch Nurture<br/>(Nurturing / Parked)"]
+
+    HOTACT --> DELIV{"Delivery & Rate Limit<br/>(<= MAX_FOLLOWUPS)"}
+    WARMACT --> DELIV
+    COLDACT --> DELIV
+    DELIV -- Failure --> ERRQ["FailedExecution Error Queue<br/>(Inspect & Safe Retry)"]
+    DELIV -- Success --> AUDIT["Immutable AuditLog<br/>(PII-Masked Inputs & Traces)"]
+    HUMAN --> AUDIT
+    OPTOUT --> AUDIT

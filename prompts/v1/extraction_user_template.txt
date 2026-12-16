@@ -1,0 +1,12 @@
+Source: {source} ({event_type})
+Sender Name: {name}
+Username: {username}
+Email: {email}
+Phone: {phone}
+Company: {company}
+Selected Service: {service_required}
+Stated Budget: {budget}
+Stated Timeline: {timeline}
+
+Message:
+{message}

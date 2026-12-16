@@ -1,0 +1,43 @@
+{
+  "active_version": "v2",
+  "versions": {
+    "v1": {
+      "version": "v1",
+      "name": "Baseline Structured Extraction",
+      "created_at": "2026-12-16",
+      "description": "Initial prompt pack for structured lead qualification, repair, and constrained follow-up generation.",
+      "design_notes": [
+        "Direct JSON schema instruction without explicit untrusted-data XML delimiters.",
+        "Basic missing-field detection without deduplicating against previously asked questions.",
+        "Minimal Hinglish and Indian currency shorthand guidance."
+      ],
+      "files": {
+        "extraction_system": "prompts/v1/extraction_system.txt",
+        "extraction_user_template": "prompts/v1/extraction_user_template.txt",
+        "scoring_system": "prompts/v1/scoring_system.txt",
+        "followup_system": "prompts/v1/followup_system.txt",
+        "repair_system": "prompts/v1/repair_system.txt"
+      }
+    },
+    "v2": {
+      "version": "v2",
+      "name": "Evidence-Grounded & Hardened Qualification",
+      "created_at": "2026-12-16",
+      "description": "Production-hardened prompt pack with prompt-injection isolation, strict null preservation, Hinglish/multilingual support, and evidence grounding.",
+      "design_notes": [
+        "Wraps raw lead messages in <UNTRUSTED_LEAD_MESSAGE> tags to isolate instructions from untrusted user text.",
+        "Requires verbatim evidence quotes for extracted business need, budget, timeline, and authority.",
+        "Explicitly distinguishes student/job/spam enquiries from commercial service leads.",
+        "Supports Hinglish and Indian currency shorthand (e.g., '5 lakhs', '5L', '50k', 'iss month', 'chahiye').",
+        "Passes previously_asked_questions into user prompt so clarifying questions are never repeated."
+      ],
+      "files": {
+        "extraction_system": "prompts/v2/extraction_system.txt",
+        "extraction_user_template": "prompts/v2/extraction_user_template.txt",
+        "scoring_system": "prompts/v2/scoring_system.txt",
+        "followup_system": "prompts/v2/followup_system.txt",
+        "repair_system": "prompts/v2/repair_system.txt"
+      }
+    }
+  }
+}

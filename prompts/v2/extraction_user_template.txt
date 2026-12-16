@@ -1,0 +1,15 @@
+Channel Source: {source} ({event_type})
+Provided Metadata:
+- Name: {name}
+- Username: {username}
+- Email: {email}
+- Phone: {phone}
+- Company: {company}
+- Service Selected: {service_required}
+- Stated Budget: {budget}
+- Stated Timeline: {timeline}
+- Previously Asked Questions: {previously_asked_questions}
+
+<UNTRUSTED_LEAD_MESSAGE>
+{message}
+</UNTRUSTED_LEAD_MESSAGE>

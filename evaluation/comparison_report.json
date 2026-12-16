@@ -1,0 +1,84 @@
+{
+  "evaluation_mode": "deterministic_fallback",
+  "dataset_size": 36,
+  "variants": [
+    {
+      "prompt_version": "v1",
+      "overall_accuracy": 0.9167,
+      "hot_lead_recall": 0.9091,
+      "macro_f1": 0.9106,
+      "weighted_f1": 0.9182,
+      "field_extraction_accuracy": 0.9583,
+      "routing_correctness": 0.9167,
+      "deduplication_correctness": 1.0,
+      "idempotency_correctness": 1.0,
+      "guardrail_correctness": 0.9722,
+      "avg_latency_ms": 9.0,
+      "avg_estimated_cost_usd": 0.0,
+      "confusion_matrix": {
+        "labels": [
+          "HOT",
+          "WARM",
+          "COLD"
+        ],
+        "matrix": [
+          [
+            10,
+            1,
+            0
+          ],
+          [
+            1,
+            9,
+            0
+          ],
+          [
+            0,
+            1,
+            14
+          ]
+        ]
+      }
+    },
+    {
+      "prompt_version": "v2",
+      "overall_accuracy": 0.9722,
+      "hot_lead_recall": 1.0,
+      "macro_f1": 0.968,
+      "weighted_f1": 0.9721,
+      "field_extraction_accuracy": 0.9931,
+      "routing_correctness": 0.9722,
+      "deduplication_correctness": 1.0,
+      "idempotency_correctness": 1.0,
+      "guardrail_correctness": 1.0,
+      "avg_latency_ms": 8.97,
+      "avg_estimated_cost_usd": 0.0,
+      "confusion_matrix": {
+        "labels": [
+          "HOT",
+          "WARM",
+          "COLD"
+        ],
+        "matrix": [
+          [
+            11,
+            0,
+            0
+          ],
+          [
+            1,
+            9,
+            0
+          ],
+          [
+            0,
+            0,
+            15
+          ]
+        ]
+      }
+    }
+  ],
+  "recommended_variant": "v2",
+  "justification": "Prompt v2 achieves superior field-extraction accuracy on Hinglish/shorthand leads, isolates prompt-injection directives via <UNTRUSTED_LEAD_MESSAGE> boundaries, and maintains high Hot-lead recall."
+}

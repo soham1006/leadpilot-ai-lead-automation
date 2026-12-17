@@ -321,3 +321,124 @@ def test_delivery_failure_error_queue_and_retry(client):
 
     failures_after = test_client.get("/api/failures").json()
     assert failures_after[0]["resolution_status"] == "resolved"
+
+
+def test_website_lead_name_preserved_during_live_repair(client, monkeypatch):
+    """Submitted full_name must never be overwritten by LLM/repair placeholder strings like 'Simulated'."""
+    import json
+    from app.services.llm_service import LLMService
+
+    test_client, SessionLocal = client
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("LLM_API_KEY", "AIza_mock_test_key")
+    get_settings.cache_clear()
+
+    def fake_call_provider(self, system_prompt: str, user_prompt: str, model_override: str | None = None):
+        # Simulate LLM repair echoing a bad/placeholder name instead of the submitted form name
+        repaired_json = json.dumps({
+            "full_name": "Simulated",
+            "email": "kabir@raologistics.in",
+            "service_requirement": "AI Workflow & Automation",
+            "business_need": "Automate inbound WhatsApp and website leads with an AI qualification CRM",
+            "budget_amount": 600000,
+            "budget_currency": "INR",
+            "budget_text": "6 lakhs INR",
+            "project_timeline": "This month",
+            "timeline_urgency": "immediate",
+            "decision_maker_status": "confirmed",
+            "decision_making_authority": "Managing Director",
+            "missing_critical_info": [],
+            "clarifying_questions": [],
+            "qualification_completeness": 1.0,
+        })
+        return repaired_json, 300, 180
+
+    monkeypatch.setattr(LLMService, "_call_provider", fake_call_provider)
+
+    res = test_client.post(
+        "/api/webhooks/website",
+        json={
+            "source": "website",
+            "external_id": "web_kabir_repair_1",
+            "full_name": "Kabir Das",
+            "email": "kabir@raologistics.in",
+            "phone": "+91 98450 11225",
+            "company": "Das Logistics Pvt Ltd",
+            "service_required": "AI Workflow & Automation",
+            "budget": "6 lakhs INR",
+            "timeline": "This month",
+            "message": "I am the Managing Director at Das Logistics. Need AI CRM this month.",
+            "simulate_malformed_llm": True,
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["score_category"] == "HOT"
+    lead_id = body["lead_id"]
+
+    # Leads list and Lead detail must both display "Kabir Das"
+    leads_resp = test_client.get("/api/leads").json()
+    kabir_rows = [row for row in leads_resp["items"] if row["id"] == lead_id]
+    assert len(kabir_rows) == 1
+    assert kabir_rows[0]["name"] == "Kabir Das"
+
+    detail_resp = test_client.get(f"/api/leads/{lead_id}").json()
+    assert detail_resp["name"] == "Kabir Das"
+    assert detail_resp["extracted_fields"]["full_name"] == "Kabir Das"
+
+    # Duplicate website submission preserves "Kabir Das"
+    dup = test_client.post(
+        "/api/webhooks/website",
+        json={
+            "source": "website",
+            "external_id": "web_kabir_repair_2",
+            "full_name": "Kabir Das",
+            "email": "kabir@raologistics.in",
+            "message": "Following up on my earlier website submission.",
+        },
+    ).json()
+    assert dup["dedup_matched"] is True
+    assert dup["lead_id"] == lead_id
+    with SessionLocal() as db:
+        lead_obj = db.get(Lead, lead_id)
+        assert lead_obj is not None
+        assert lead_obj.name == "Kabir Das"
+
+
+def test_instagram_and_website_distinct_names_and_demo_flag(client):
+    test_client, SessionLocal = client
+    w = test_client.post(
+        "/api/webhooks/website",
+        json={
+            "source": "website",
+            "external_id": "web_reg_1",
+            "full_name": "Kabir Das",
+            "email": "kabir.distinct@example.com",
+            "service_required": "Custom CRM Development",
+            "budget": "5 lakhs",
+            "timeline": "This month",
+            "message": "I am the founder at Das Tech, need custom CRM this month, budget 5L.",
+        },
+    ).json()
+    ig = test_client.post(
+        "/api/webhooks/instagram",
+        json={
+            "source": "instagram",
+            "event_type": "dm",
+            "external_id": "ig_reg_1",
+            "name": "Zoya Khan",
+            "username": "zoya_studio",
+            "email": "zoya@studio.in",
+            "message": "Hi, looking for a web portal next month, exploring options.",
+        },
+    ).json()
+
+    assert w["lead_id"] != ig["lead_id"]
+    leads_resp = test_client.get("/api/leads").json()
+    by_id = {row["id"]: row for row in leads_resp["items"]}
+    assert by_id[w["lead_id"]]["name"] == "Kabir Das"
+    assert by_id[ig["lead_id"]]["name"] == "Zoya Khan"
+
+    with SessionLocal() as db:
+        assert db.get(Lead, w["lead_id"]).is_synthetic_demo is False
+        assert db.get(Lead, ig["lead_id"]).is_synthetic_demo is False

@@ -63,11 +63,11 @@ class CRMService:
                     source_event_type=lead_input.event_type,
                     source_external_id=lead_input.external_id,
                     username=lead_input.username,
-                    name=extraction.full_name or lead_input.full_name,
-                    email=extraction.email or lead_input.email,
-                    phone=extraction.phone or lead_input.phone,
-                    company=extraction.company or lead_input.company,
-                    location=extraction.location or lead_input.location,
+                    name=lead_input.full_name or extraction.full_name,
+                    email=lead_input.email or extraction.email,
+                    phone=lead_input.phone or extraction.phone,
+                    company=lead_input.company or extraction.company,
+                    location=lead_input.location or extraction.location,
                     raw_input=lead_input.raw_payload,
                     latest_message=lead_input.message,
                     extracted_fields=extraction.model_dump(mode="json"),
@@ -97,11 +97,11 @@ class CRMService:
 
             # Merge into existing deduplicated lead
             lead = existing_lead
-            lead.name = lead.name or extraction.full_name or lead_input.full_name
-            lead.email = lead.email or extraction.email or lead_input.email
-            lead.phone = lead.phone or extraction.phone or lead_input.phone
-            lead.company = lead.company or extraction.company or lead_input.company
-            lead.location = lead.location or extraction.location or lead_input.location
+            lead.name = lead_input.full_name or lead.name or extraction.full_name
+            lead.email = lead_input.email or lead.email or extraction.email
+            lead.phone = lead_input.phone or lead.phone or extraction.phone
+            lead.company = lead_input.company or lead.company or extraction.company
+            lead.location = lead_input.location or lead.location or extraction.location
             lead.username = lead.username or lead_input.username
             lead.latest_message = lead_input.message
             lead.raw_input = lead_input.raw_payload

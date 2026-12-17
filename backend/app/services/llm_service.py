@@ -295,7 +295,11 @@ class LLMService:
             attempts = attempt
             try:
                 if attempt == 1 and lead_input.simulate_malformed_llm:
-                    raw_response_text = '{"full_name": "Simulated", "budget_amount": "five lakhs", "clarifying_questions": "bad"}'
+                    raw_response_text = json.dumps({
+                        "full_name": lead_input.full_name,
+                        "budget_amount": "five lakhs",
+                        "clarifying_questions": "bad",
+                    })
                     in_tok, out_tok = 0, 0
                 elif attempt == 1 or not raw_response_text:
                     raw_response_text, in_tok, out_tok = self._call_provider(
@@ -308,6 +312,7 @@ class LLMService:
                     repair_user = (
                         f"Validation errors:\n{chr(10).join(errors)}\n\n"
                         f"Malformed output:\n{raw_response_text}\n\n"
+                        f"Source enquiry context (preserve explicitly provided contact details):\n{user_prompt}\n\n"
                         f"Target JSON schema:\n{json.dumps(QualificationExtraction.model_json_schema())}"
                     )
                     raw_response_text, in_tok, out_tok = self._call_provider(
@@ -450,12 +455,12 @@ class LLMService:
             extraction.opt_out_requested = True
         merged_flags = list(dict.fromkeys([*extraction.sensitive_flags, *guardrail.sensitive_flags]))
         extraction.sensitive_flags = merged_flags
-        # Backfill explicit contact metadata if LLM omitted them
-        extraction.full_name = extraction.full_name or lead_input.full_name
-        extraction.email = extraction.email or lead_input.email
-        extraction.phone = extraction.phone or lead_input.phone
-        extraction.company = extraction.company or lead_input.company
-        extraction.location = extraction.location or lead_input.location
+        # Source-submitted contact metadata takes precedence over LLM/repaired guesses
+        extraction.full_name = lead_input.full_name or extraction.full_name
+        extraction.email = lead_input.email or extraction.email
+        extraction.phone = lead_input.phone or extraction.phone
+        extraction.company = lead_input.company or extraction.company
+        extraction.location = lead_input.location or extraction.location
         return extraction
 
     def _deterministic_extract(

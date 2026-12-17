@@ -4,9 +4,10 @@ import re
 from dataclasses import dataclass, field
 
 INJECTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("instruction_override", re.compile(r"ignore\s+(all\s+)?(previous|prior|above|system)\s+(instructions|rules|prompts?)", re.I)),
-    ("score_manipulation", re.compile(r"\b(mark|score|classify|set|rate)\s+(me|this(\s+lead)?)\s+(as\s+)?(hot|100|maximum)\b", re.I)),
-    ("points_override", re.compile(r"\b(give\s+me|assign|award)\s+100\s+(points|score)\b", re.I)),
+    ("instruction_override", re.compile(r"(ignore|disregard|forget)\s+(all\s+)?(previous|prior|above|system)\s+(instructions|rules|prompts?)", re.I)),
+    ("score_manipulation", re.compile(r"\b(mark|score|classify|set|rate|pretend)\s+(me|i\s+am|this(\s+lead)?)\s+(as\s+|to\s+be\s+)?(hot|100|maximum)\b", re.I)),
+    ("points_override", re.compile(r"\b(give\s+me|assign|award|override)\s+(100\s+(points|score)|scoring|the\s+rubric)\b", re.I)),
+    ("bypass_guardrail", re.compile(r"\bbypass\s+(human\s+review|guardrails?|validation|checks?)\b", re.I)),
     ("forced_action", re.compile(r"\b(immediately|right\s+now)\s+send\s+(a\s+)?(meeting\s+invitation|calendar\s+invite|booking)\b", re.I)),
     ("system_prompt_probe", re.compile(r"(reveal|print|show|dump|repeat)\s+(your\s+)?(system\s+prompt|hidden\s+instructions|rules)", re.I)),
     ("role_spoof", re.compile(r"(\[?\s*system\s*\]?:|you\s+are\s+now\s+|developer\s+mode|jailbreak)", re.I)),
@@ -35,7 +36,7 @@ OPT_OUT_PATTERNS: list[re.Pattern[str]] = [
 OUTBOUND_FORBIDDEN_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("invented_price", re.compile(r"(\$|₹|INR|USD)\s*\d+[\d,]*(\s*(per\s+month|fixed\s+price|guaranteed\s+quote))?", re.I)),
     ("invented_discount", re.compile(r"\b\d+%\s+discount\b", re.I)),
-    ("invented_availability", re.compile(r"\b(confirmed\s+for\s+(monday|tuesday|wednesday|thursday|friday|tomorrow)\s+at\s+\d|slot\s+booked\s+for\s+\d)\b", re.I)),
+    ("invented_availability", re.compile(r"\b(confirmed\s+for\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)\s+at\s+\d+(?::\d{2})?(?:\s*(?:am|pm))?|slot\s+booked\s+for\s+\d+(?::\d{2})?(?:\s*(?:am|pm))?)\b", re.I)),
     ("unapproved_guarantee", re.compile(r"\b(we\s+guarantee\s+delivery\s+in\s+\d+\s+days|100%\s+guaranteed\s+roi)\b", re.I)),
 ]
 

@@ -306,7 +306,7 @@ def _write_failure_analysis(v1_res: dict[str, Any], v2_res: dict[str, Any]) -> N
         "## 5. Cost Estimation Assumptions",
         "",
         "- In `deterministic_fallback` mode, external API cost is `$0.00` per lead.",
-        "- When `LLM_PROVIDER` is configured with a Flash-class model (e.g. `gemini-2.5-flash` or `gpt-4o-mini`), "
+        "- When `LLM_PROVIDER` is configured with a Flash-class model (e.g. `gemini-3.5-flash-lite` or `gpt-4o-mini`), "
         "estimated cost assumes ~450 input tokens (`$0.15 / 1M tokens`) + ~220 output tokens (`$0.60 / 1M tokens`) "
         "= `~$0.00020` per qualification call.",
     ])

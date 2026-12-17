@@ -442,3 +442,149 @@ def test_instagram_and_website_distinct_names_and_demo_flag(client):
     with SessionLocal() as db:
         assert db.get(Lead, w["lead_id"]).is_synthetic_demo is False
         assert db.get(Lead, ig["lead_id"]).is_synthetic_demo is False
+
+
+def test_llm_timeout_falls_back_honestly(client, monkeypatch):
+    """LLM timeouts retry within bounds and fall back honestly with used_fallback=True and recorded errors."""
+    import httpx
+    from app.services.llm_service import LLMService
+
+    test_client, _ = client
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("LLM_API_KEY", "AIza_mock_timeout_key")
+    monkeypatch.setenv("LLM_MAX_RETRIES", "1")
+    get_settings.cache_clear()
+
+    def timeout_provider(self, system_prompt: str, user_prompt: str, model_override: str | None = None):
+        raise httpx.ReadTimeout("Simulated Gemini API timeout")
+
+    monkeypatch.setattr(LLMService, "_call_provider", timeout_provider)
+
+    res = test_client.post(
+        "/api/webhooks/instagram",
+        json={
+            "source": "instagram",
+            "event_type": "dm",
+            "external_id": "ig_timeout_1",
+            "name": "Timeout Lead",
+            "email": "timeout@example.in",
+            "message": "I am founder at TimeoutCo, need custom CRM this month, budget 5L.",
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    val = body["workflow_run"]["validation_result"]
+    assert val["used_fallback"] is True
+    assert val["llm_mode"] == "deterministic_fallback"
+    assert any("timeout" in e.lower() for e in val["errors"])
+    assert body["score_category"] == "HOT"
+
+
+def test_database_write_failure_error_queue(client, monkeypatch):
+    """Unrecoverable CRM DB OperationalError rolls back cleanly and logs FailedExecution for safe retry."""
+    from sqlalchemy.exc import OperationalError
+    from app.services.crm_service import CRMService
+
+    test_client, _ = client
+    original_upsert = CRMService.upsert_lead
+    state = {"should_fail": True}
+
+    def flaky_upsert(*args, **kwargs):
+        if state["should_fail"]:
+            raise OperationalError("INSERT INTO leads", {}, Exception("database is locked"))
+        return original_upsert(*args, **kwargs)
+
+    monkeypatch.setattr(CRMService, "upsert_lead", staticmethod(flaky_upsert))
+
+    failed = test_client.post(
+        "/api/webhooks/website",
+        json={
+            "source": "website",
+            "external_id": "web_db_fail_1",
+            "full_name": "DB Fail Lead",
+            "email": "dbfail@example.com",
+            "service_required": "Custom CRM Development",
+            "budget": "5L",
+            "timeline": "This month",
+            "message": "I am founder at DBFailCo, need custom CRM this month, budget 5L.",
+        },
+    ).json()
+    assert failed["status"] == "failed"
+
+    failures = test_client.get("/api/failures").json()
+    assert len(failures) == 1
+    assert failures[0]["error_type"] == "database_error"
+    assert failures[0]["failed_stage"] == "store"
+
+    # Recover when DB becomes healthy
+    state["should_fail"] = False
+    retried = test_client.post(f"/api/failures/{failures[0]['id']}/retry").json()
+    assert retried["status"] == "completed"
+    assert retried["score_category"] == "HOT"
+
+
+def test_contradictory_lead_and_optout_repeat_webhook(client):
+    """Contradictory signals escalate to human review; repeated webhook on opted-out email stays blocked."""
+    test_client, SessionLocal = client
+    contra = test_client.post(
+        "/api/webhooks/website",
+        json={
+            "source": "website",
+            "external_id": "web_contra_1",
+            "full_name": "Contra Lead",
+            "email": "contra@example.com",
+            "message": "We have a 10 lakhs budget for a portal, actually we have no budget and maybe next year or this month.",
+        },
+    ).json()
+    assert contra["workflow_run"]["ai_extraction"]["contradiction_detected"] is True
+    assert contra["human_review_required"] is True
+    assert contra["routing_action"] == "human_handover"
+
+    # Opt-out lead followed by a different external_id webhook on same email
+    opt1 = test_client.post(
+        "/api/webhooks/instagram",
+        json={
+            "source": "instagram",
+            "event_type": "dm",
+            "external_id": "ig_opt_repeat_1",
+            "name": "Opt Repeat",
+            "email": "optrepeat@example.com",
+            "message": "Please unsubscribe and stop messaging me.",
+        },
+    ).json()
+    assert opt1["routing_action"] == "opt_out_block"
+
+    opt2 = test_client.post(
+        "/api/webhooks/website",
+        json={
+            "source": "website",
+            "external_id": "web_opt_repeat_2",
+            "full_name": "Opt Repeat",
+            "email": "optrepeat@example.com",
+            "service_required": "Custom CRM Development",
+            "budget": "6L",
+            "timeline": "This month",
+            "message": "I am CEO, need custom CRM this month, budget 6L.",
+        },
+    ).json()
+    assert opt2["lead_id"] == opt1["lead_id"]
+    assert opt2["routing_action"] == "opt_out_block"
+    assert opt2["followup_message"] is None
+    with SessionLocal() as db:
+        assert db.query(FollowUpMessage).filter(FollowUpMessage.lead_id == opt1["lead_id"]).count() == 0
+
+
+def test_outbound_safety_guardrail_blocks_invented_pricing():
+    from app.services.guardrail_service import GuardrailService
+
+    ok, violations = GuardrailService.validate_outbound_message(
+        "Hi Rahul, let's schedule a Google Meet discovery call at your preferred time."
+    )
+    assert ok is True
+    assert violations == []
+
+    bad_ok, bad_violations = GuardrailService.validate_outbound_message(
+        "We offer $5000 fixed price with a 20% discount and confirmed for Monday at 10."
+    )
+    assert bad_ok is False
+    assert set(bad_violations) >= {"invented_price", "invented_discount", "invented_availability"}

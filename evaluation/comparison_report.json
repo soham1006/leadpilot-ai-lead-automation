@@ -4,16 +4,16 @@
   "variants": [
     {
       "prompt_version": "v1",
-      "overall_accuracy": 0.9167,
+      "overall_accuracy": 0.9444,
       "hot_lead_recall": 0.9091,
-      "macro_f1": 0.9106,
-      "weighted_f1": 0.9182,
+      "macro_f1": 0.9364,
+      "weighted_f1": 0.9444,
       "field_extraction_accuracy": 0.9583,
       "routing_correctness": 0.9167,
       "deduplication_correctness": 1.0,
       "idempotency_correctness": 1.0,
       "guardrail_correctness": 0.9722,
-      "avg_latency_ms": 5.06,
+      "avg_latency_ms": 5.42,
       "avg_estimated_cost_usd": 0.0,
       "confusion_matrix": {
         "labels": [
@@ -34,8 +34,8 @@
           ],
           [
             0,
-            1,
-            14
+            0,
+            15
           ]
         ]
       }
@@ -51,7 +51,7 @@
       "deduplication_correctness": 1.0,
       "idempotency_correctness": 1.0,
       "guardrail_correctness": 1.0,
-      "avg_latency_ms": 3.93,
+      "avg_latency_ms": 5.63,
       "avg_estimated_cost_usd": 0.0,
       "confusion_matrix": {
         "labels": [

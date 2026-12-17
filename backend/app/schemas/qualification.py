@@ -43,6 +43,8 @@ class QualificationExtraction(BaseModel):
     sensitive_flags: list[str] = Field(default_factory=list)
     injection_detected: bool = False
     opt_out_requested: bool = False
+    contradiction_detected: bool = False
+    contradiction_notes: str | None = None
     language_detected: str = "en"
 
 

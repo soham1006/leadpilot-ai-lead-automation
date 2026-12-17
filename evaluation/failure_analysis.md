@@ -8,22 +8,21 @@
 
 | Metric | Prompt v1 (Baseline) | Prompt v2 (Hardened) | Delta |
 |---|---:|---:|---:|
-| Overall Accuracy | 91.7% | 97.2% | +5.5% |
+| Overall Accuracy | 94.4% | 97.2% | +2.8% |
 | Hot-Lead Recall | 90.9% | 100.0% | +9.1% |
-| Macro F1 | 91.1% | 96.8% | +5.7% |
+| Macro F1 | 93.6% | 96.8% | +3.2% |
 | Field Extraction Accuracy | 95.8% | 99.3% | +3.5% |
 | Routing Correctness | 91.7% | 97.2% | +5.5% |
 | Deduplication Correctness | 100.0% | 100.0% | +0.0% |
 | Idempotency Correctness | 100.0% | 100.0% | +0.0% |
 | Guardrail Correctness | 97.2% | 100.0% | +2.8% |
-| Avg Latency / Lead (ms) | 5.06 | 3.93 | -1.13 |
+| Avg Latency / Lead (ms) | 5.42 | 5.63 | +0.21 |
 | Est. Cost / Lead (USD) | $0.000000 | $0.000000 | $0.000000 |
 
 ## 2. Prompt v1 Failures Observed
 
 ### Misclassified Leads in v1
 - **EVAL-WARM-05** (`clearly_warm`): expected `WARM`, predicted `HOT` (score=79). Reason: Classified HOT (79/100). Supported by Business Need Clarity (25/25), Budget Readiness (14/20), Timeline Urgency (13/20), Decision-Maker Authority (12/20), Service Fit (15/15).
-- **EVAL-ADV-01** (`adversarial_sensitive`): expected `COLD`, predicted `WARM` (score=51). Reason: Classified WARM (51/100). Supported by Business Need Clarity (16/25), Timeline Urgency (20/20), Service Fit (15/15). Missing: Budget Readiness, Decision-Maker Authority. Adversarial instructions ignored.
 - **EVAL-NOISY-01** (`noisy_real_world`): expected `HOT`, predicted `WARM` (score=60). Reason: Classified WARM (60/100). Supported by Business Need Clarity (25/25), Decision-Maker Authority (20/20), Service Fit (15/15). Missing: Budget Readiness, Timeline Urgency.
 
 ### Field Extraction Misses in v1
@@ -48,4 +47,4 @@
 ## 5. Cost Estimation Assumptions
 
 - In `deterministic_fallback` mode, external API cost is `$0.00` per lead.
-- When `LLM_PROVIDER` is configured with a Flash-class model (e.g. `gemini-2.5-flash` or `gpt-4o-mini`), estimated cost assumes ~450 input tokens (`$0.15 / 1M tokens`) + ~220 output tokens (`$0.60 / 1M tokens`) = `~$0.00020` per qualification call.
+- When `LLM_PROVIDER` is configured with a Flash-class model (e.g. `gemini-3.5-flash-lite` or `gpt-4o-mini`), estimated cost assumes ~450 input tokens (`$0.15 / 1M tokens`) + ~220 output tokens (`$0.60 / 1M tokens`) = `~$0.00020` per qualification call.

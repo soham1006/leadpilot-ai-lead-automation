@@ -220,6 +220,27 @@ export function EvaluationLabPage() {
             </Card>
           </div>
 
+          {/* Failure Analysis & Misclassified Cases */}
+          {res.misclassified_cases.length > 0 || res.routing_errors.length > 0 ? (
+            <Card className="p-5 text-xs">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                Failure Analysis ({res.misclassified_cases.length} misclassified, {res.routing_errors.length} routing mismatch)
+              </h2>
+              <div className="mt-3 space-y-2">
+                {res.misclassified_cases.map((m) => (
+                  <div
+                    key={String(m.test_id)}
+                    className="rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200"
+                  >
+                    <strong className="mono">{String(m.test_id)}</strong> ({String(m.category_label)}): expected{' '}
+                    <strong>{String(m.ground_truth)}</strong>, predicted{' '}
+                    <strong>{String(m.predicted)}</strong> (score={String(m.numerical_score)}). {String(m.score_reason)}
+                  </div>
+                ))}
+              </div>
+            </Card>
+          ) : null}
+
           {/* Case-Level Drilldown */}
           <Card className="overflow-hidden">
             <div className="border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">

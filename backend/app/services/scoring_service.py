@@ -266,6 +266,9 @@ class ScoringService:
         if ext.sensitive_flags:
             base -= 0.20
             penalties.append("sensitive escalation (-0.20)")
+        if ext.contradiction_detected:
+            base -= 0.25
+            penalties.append("contradictory lead info (-0.25)")
         if ext.is_student_or_job_or_spam:
             # High certainty that spam/student is COLD
             base = max(base, 0.88)

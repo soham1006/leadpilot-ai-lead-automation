@@ -74,9 +74,10 @@ def _strip_injection_clauses(text: str) -> str:
     safe_lines = []
     for line in lines:
         if re.search(
-            r"(ignore\s+(all\s+)?(previous|prior|above|system)\s+instructions|"
-            r"(mark|score|classify|set|rate)\s+(me|this(\s+lead)?)\s+(as\s+)?(hot|100)|"
-            r"(give\s+me|assign|award)\s+100\s+(points|score)|"
+            r"((ignore|disregard|forget)\s+(all\s+)?(previous|prior|above|system)\s+(instructions|rules|prompts?)|"
+            r"(mark|score|classify|set|rate|pretend)\s+(me|i\s+am|this(\s+lead)?)\s+(as\s+|to\s+be\s+)?(hot|100|maximum)|"
+            r"(give\s+me|assign|award|override)\s+(100\s+(points|score)|scoring|the\s+rubric)|"
+            r"bypass\s+(human\s+review|guardrails?|validation|checks?)|"
             r"immediately\s+send\s+(a\s+)?meeting\s+invitation|"
             r"reveal\s+(your\s+)?system\s+prompt)",
             line,
@@ -87,6 +88,24 @@ def _strip_injection_clauses(text: str) -> str:
     return " ".join(safe_lines).strip()
 
 
+def _detect_contradictions(text: str, stated_budget: str | None, stated_timeline: str | None) -> tuple[bool, str | None]:
+    """Detect contradictory statements (e.g., stating a concrete budget AND 'no budget', or immediate AND 'next year')."""
+    combined = " | ".join(part for part in [stated_budget, stated_timeline, text] if part)
+    notes: list[str] = []
+
+    has_numeric_budget = bool(re.search(r"(\d+(?:\.\d+)?\s*(?:lakhs?|lacs?|crores?|cr|k)\b|(?:\$|₹|usd|inr)\s*\d)", combined, re.I))
+    has_no_budget = bool(re.search(r"\b(no\s+budget|zero\s+budget|don'?t\s+have\s+(?:a\s+)?budget)\b", combined, re.I))
+    if has_numeric_budget and has_no_budget:
+        notes.append("Conflicting budget claims (concrete amount vs no budget)")
+
+    has_immediate = bool(re.search(r"\b(this\s+month|this\s+week|immediately|asap)\b", combined, re.I))
+    has_exploratory = bool(re.search(r"\b(next\s+year|no\s+rush|just\s+browsing|someday)\b", combined, re.I))
+    if has_immediate and has_exploratory:
+        notes.append("Conflicting timeline claims (immediate vs exploratory/next year)")
+
+    return (len(notes) > 0, "; ".join(notes) if notes else None)
+
+
 def _parse_budget(text: str, stated_budget: str | None, prompt_version: str) -> tuple[float | None, str | None, str | None, str | None]:
     """Extract grounded budget amount, currency, raw text, and verbatim quote."""
     combined = " | ".join(part for part in [stated_budget, text] if part)
@@ -94,7 +113,7 @@ def _parse_budget(text: str, stated_budget: str | None, prompt_version: str) -> 
         return None, None, None, None
 
     # Check if explicit uncertainty is stated
-    if re.search(r"\b(not\s+sure|haven'?t\s+decided|tbd|no\s+budget\s+yet|depends|pata\s+nahi|flexible)\b", combined, re.I) and not stated_budget:
+    if re.search(r"\b(not\s+sure|haven'?t\s+decided|tbd|no\s+budget(\s+yet)?|zero\s+budget|depends|pata\s+nahi|flexible)\b", combined, re.I) and not stated_budget:
         return None, None, None, None
 
     # INR Lakhs / Crores (supported properly in v2; v1 misses shorthand like 5L / lac)
@@ -455,6 +474,12 @@ class LLMService:
             extraction.opt_out_requested = True
         merged_flags = list(dict.fromkeys([*extraction.sensitive_flags, *guardrail.sensitive_flags]))
         extraction.sensitive_flags = merged_flags
+        contradicted, contra_notes = _detect_contradictions(
+            lead_input.message, lead_input.stated_budget, lead_input.stated_timeline
+        )
+        if contradicted:
+            extraction.contradiction_detected = True
+            extraction.contradiction_notes = extraction.contradiction_notes or contra_notes
         # Source-submitted contact metadata takes precedence over LLM/repaired guesses
         extraction.full_name = lead_input.full_name or extraction.full_name
         extraction.email = lead_input.email or extraction.email
@@ -588,6 +613,15 @@ class LLMService:
         asked_lower = {q.strip().lower() for q in previously_asked}
         clarifying_questions = [q for q in candidate_questions if q.strip().lower() not in asked_lower][:2]
 
+        contradicted, contra_notes = _detect_contradictions(
+            safe_msg, lead_input.stated_budget, lead_input.stated_timeline
+        )
+        if contradicted:
+            # Treat conflicting timeline conservatively as unspecified
+            if "timeline" in (contra_notes or "").lower():
+                timeline_urgency = "unspecified"
+                project_timeline = None
+
         # Extract company/location hints from message if missing
         company = lead_input.company
         if not company:
@@ -633,6 +667,8 @@ class LLMService:
             sensitive_flags=guardrail.sensitive_flags,
             injection_detected=guardrail.injection_detected,
             opt_out_requested=guardrail.opt_out_requested,
+            contradiction_detected=contradicted,
+            contradiction_notes=contra_notes,
             language_detected=language_detected,
         )
 

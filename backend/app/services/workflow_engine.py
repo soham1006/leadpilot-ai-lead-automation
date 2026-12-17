@@ -4,6 +4,7 @@ import time
 from uuid import uuid4
 
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 
@@ -352,6 +353,16 @@ class WorkflowEngine:
 
         except Exception as exc:
             logger.exception("Workflow execution %s failed at stage '%s': %s", wf_run.execution_id, current_stage, exc)
+            # Capture scalars before rollback in case DB session was poisoned by OperationalError/IntegrityError
+            exec_id = wf_run.execution_id
+            run_id = wf_run.id
+            idem_key = wf_run.idempotency_key
+            wf_source = wf_run.source
+            wf_retries = wf_run.retry_count
+            wf_prompt_ver = wf_run.prompt_version
+            wf_model_ver = wf_run.model_version
+            lead_id_val = lead.id if lead else None
+
             stage_statuses[current_stage] = "failed"
             stage_traces.append({
                 "stage": current_stage,
@@ -359,56 +370,88 @@ class WorkflowEngine:
                 "duration_ms": 0.0,
                 "summary": str(exc),
             })
-            wf_run.stage_statuses = dict(stage_statuses)
-            wf_run.stage_traces = list(stage_traces)
-            flag_modified(wf_run, "stage_statuses")
-            flag_modified(wf_run, "stage_traces")
-            wf_run.status = "failed"
-            wf_run.error_details = str(exc)
-            wf_run.total_latency_ms = round((time.perf_counter() - run_start) * 1000, 2)
-            wf_run.completed_at = utc_now()
 
-            if lead is not None and lead.status != LeadStatus.OPTED_OUT.value:
-                try:
-                    CRMService.transition_status(
-                        db, lead, LeadStatus.FAILED, actor="workflow_engine", execution_id=wf_run.execution_id,
-                        note=f"Failed at stage {current_stage}: {exc}"
+            err_type = (
+                "delivery_failure"
+                if isinstance(exc, DeliveryFailedError)
+                else ("database_error" if isinstance(exc, SQLAlchemyError) else "workflow_error")
+            )
+
+            try:
+                db.rollback()
+                persisted_run = db.get(WorkflowRun, run_id)
+                if persisted_run is None:
+                    persisted_run = WorkflowRun(
+                        id=run_id,
+                        execution_id=exec_id,
+                        idempotency_key=idem_key,
+                        source=wf_source,
+                        raw_payload=normalized.raw_payload,
+                        normalized_payload=normalized.model_dump(mode="json"),
+                        prompt_version=wf_prompt_ver,
+                        model_version=wf_model_ver,
+                        retry_count=wf_retries,
                     )
-                except Exception:
-                    lead.status = LeadStatus.FAILED.value
+                    db.add(persisted_run)
 
-            err_type = "delivery_failure" if isinstance(exc, DeliveryFailedError) else "workflow_error"
-            failed_entry = FailedExecution(
-                workflow_run_id=wf_run.id,
-                lead_id=lead.id if lead else None,
-                error_type=err_type,
-                failed_stage=current_stage,
-                retry_count=wf_run.retry_count,
-                error_message=str(exc),
-                payload=normalized.raw_payload,
-                resolution_status="open",
-            )
-            db.add(failed_entry)
+                persisted_run.lead_id = lead_id_val if (lead_id_val and db.get(Lead, lead_id_val)) else None
+                persisted_run.stage_statuses = dict(stage_statuses)
+                persisted_run.stage_traces = list(stage_traces)
+                flag_modified(persisted_run, "stage_statuses")
+                flag_modified(persisted_run, "stage_traces")
+                persisted_run.status = "failed"
+                persisted_run.error_details = str(exc)
+                persisted_run.total_latency_ms = round((time.perf_counter() - run_start) * 1000, 2)
+                persisted_run.completed_at = utc_now()
+                db.flush()
 
-            CRMService.record_audit(
-                db=db,
-                execution_id=wf_run.execution_id,
-                lead_id=lead.id if lead else None,
-                event_type="workflow_failed",
-                actor="workflow_engine",
-                masked_input=normalized.raw_payload,
-                model_version=wf_run.model_version,
-                prompt_version=wf_run.prompt_version,
-                details={"failed_stage": current_stage, "error": str(exc)},
-            )
-            db.commit()
-            db.refresh(wf_run)
+                if persisted_run.lead_id:
+                    persisted_lead = db.get(Lead, persisted_run.lead_id)
+                    if persisted_lead is not None and persisted_lead.status != LeadStatus.OPTED_OUT.value:
+                        try:
+                            CRMService.transition_status(
+                                db, persisted_lead, LeadStatus.FAILED, actor="workflow_engine", execution_id=exec_id,
+                                note=f"Failed at stage {current_stage}: {exc}"
+                            )
+                        except Exception:
+                            persisted_lead.status = LeadStatus.FAILED.value
+
+                failed_entry = FailedExecution(
+                    workflow_run_id=persisted_run.id,
+                    lead_id=persisted_run.lead_id,
+                    error_type=err_type,
+                    failed_stage=current_stage,
+                    retry_count=wf_retries,
+                    error_message=str(exc),
+                    payload=normalized.raw_payload,
+                    resolution_status="open",
+                )
+                db.add(failed_entry)
+
+                CRMService.record_audit(
+                    db=db,
+                    execution_id=exec_id,
+                    lead_id=persisted_run.lead_id,
+                    event_type="workflow_failed",
+                    actor="workflow_engine",
+                    masked_input=normalized.raw_payload,
+                    model_version=wf_model_ver,
+                    prompt_version=wf_prompt_ver,
+                    details={"failed_stage": current_stage, "error_type": err_type, "error": str(exc)},
+                )
+                db.commit()
+                db.refresh(persisted_run)
+                wf_run_out = WorkflowRunOut.model_validate(persisted_run, from_attributes=True)
+            except Exception as db_exc:
+                logger.error("Failed to persist failure record for %s: %s", exec_id, db_exc)
+                db.rollback()
+                wf_run_out = None
 
             return IngestionResponse(
-                execution_id=wf_run.execution_id,
-                workflow_run_id=wf_run.id,
-                lead_id=lead.id if lead else None,
+                execution_id=exec_id,
+                workflow_run_id=run_id,
+                lead_id=lead_id_val,
                 status="failed",
                 error_details=str(exc),
-                workflow_run=WorkflowRunOut.model_validate(wf_run, from_attributes=True),
+                workflow_run=wf_run_out,
             )

@@ -43,7 +43,7 @@ LeadPilot is a production-minded B2B SaaS lead automation platform implementing 
 │   │   ├── models/lead.py         # Lead, LeadIdentity, WorkflowRun, FollowUpMessage, HumanReviewTask, FailedExecution, AuditLog
 │   │   ├── schemas/               # Pydantic v2 ingestion, extraction, scoring, API contracts
 │   │   └── services/              # Capture, Guardrail, LLM, Qualification, Dedup, CRM, Scoring, Routing, Action, WorkflowEngine
-│   ├── tests/test_leadpilot.py    # 10 unit + integration tests
+│   ├── tests/test_leadpilot.py    # 16 unit + integration tests
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/
@@ -122,14 +122,14 @@ backend\.venv\Scripts\python.exe evaluation\run_evaluation.py
 #### Measured Benchmark Summary (`deterministic_fallback` mode, 36 synthetic leads)
 | Metric | Prompt v1 | Prompt v2 |
 |---|---:|---:|
-| Overall Accuracy | 91.7% | **97.2%** |
+| Overall Accuracy | 94.4% | **97.2%** |
 | Hot-Lead Recall | 90.9% | **100.0%** |
-| Macro F1 | 91.1% | **96.8%** |
+| Macro F1 | 93.6% | **96.8%** |
 | Field Extraction Accuracy | 95.8% | **99.3%** |
 | Routing Correctness | 91.7% | **97.2%** |
 | Deduplication / Idempotency | 100.0% / 100.0% | **100.0% / 100.0%** |
 | Guardrail Correctness | 97.2% | **100.0%** |
-| Avg Latency / Lead | 7.86 ms | **7.53 ms** |
+| Avg Latency / Lead | 5.42 ms | **5.63 ms** |
 
 See [evaluation/failure_analysis.md](evaluation/failure_analysis.md) for the complete confusion matrix, per-class metrics, and root-cause analysis.
 

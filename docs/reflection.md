@@ -1,7 +1,7 @@
 # Engineering Reflection — LeadPilot
 
 ## 1. Current Limitations
-- **Deterministic Fallback vs. Live LLM Nuance:** When `LLM_API_KEY` is not configured, LeadPilot runs in `deterministic_fallback` mode. While the rule-based/regex extractor achieves strong accuracy on English and common Hinglish patterns, genuinely novel regional phrasing, sarcasm, or multi-paragraph technical RFP attachments benefit significantly from a live frontier LLM (`gemini-2.5-flash` or `gpt-4o-mini`).
+- **Deterministic Fallback vs. Live LLM Nuance:** When `LLM_API_KEY` is not configured, LeadPilot runs in `deterministic_fallback` mode. While the rule-based/regex extractor achieves strong accuracy on English and common Hinglish patterns, genuinely novel regional phrasing, sarcasm, or multi-paragraph technical RFP attachments benefit significantly from a live frontier LLM (`gemini-3.5-flash-lite` or `gpt-4o-mini`).
 - **Simulated Channel Integrations:** Instagram webhooks and outbound Teams/Google Meet/email deliveries are simulated locally with persisted `FollowUpMessage` records (`is_simulated=True`) rather than connected to Meta Graph API or OAuth calendar providers.
 - **Static Calibration:** Confidence is currently a transparent heuristic function of signal completeness and guardrail penalties; in production, logistic calibration against historical human-review override outcomes would improve threshold precision further.
 

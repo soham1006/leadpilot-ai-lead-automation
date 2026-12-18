@@ -588,3 +588,46 @@ def test_outbound_safety_guardrail_blocks_invented_pricing():
     )
     assert bad_ok is False
     assert set(bad_violations) >= {"invented_price", "invented_discount", "invented_availability"}
+
+
+def test_cors_allows_vercel_and_localhost(client, monkeypatch):
+    """Production Vercel origin and local dev origins both pass CORS GET and OPTIONS preflight."""
+    test_client, _ = client
+    for origin in (
+        "https://leadpilot-ai-lead-automation.vercel.app",
+        "http://localhost:5173",
+    ):
+        get_resp = test_client.get("/api/dashboard/overview", headers={"Origin": origin})
+        assert get_resp.status_code == 200
+        assert get_resp.headers.get("access-control-allow-origin") == origin
+
+        opt_resp = test_client.options(
+            "/api/webhooks/website",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+        assert opt_resp.status_code == 200
+        assert opt_resp.headers.get("access-control-allow-origin") == origin
+
+    # Also verify trailing slash in CORS_ORIGINS env var is normalized cleanly
+    monkeypatch.setenv("CORS_ORIGINS", "https://leadpilot-ai-lead-automation.vercel.app/")
+    get_settings.cache_clear()
+    app_slash = create_app()
+    from fastapi.testclient import TestClient
+
+    with TestClient(app_slash) as tc:
+        preflight = tc.options(
+            "/api/dashboard/overview",
+            headers={
+                "Origin": "https://leadpilot-ai-lead-automation.vercel.app",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        assert preflight.status_code == 200
+        assert (
+            preflight.headers.get("access-control-allow-origin")
+            == "https://leadpilot-ai-lead-automation.vercel.app"
+        )

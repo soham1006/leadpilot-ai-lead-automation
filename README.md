@@ -502,7 +502,7 @@ Some improvements I would consider beyond the assignment scope:
 | Mini PRD | `docs/mini-prd.md` |
 | Reflection | `docs/reflection.md` |
 | Demo script | `docs/demo-script.md` |
-| Demo video | Submitted separately through the assignment portal |
+| Demo video | https://www.loom.com/share/f151069f25224447bb314e01614c0b69 |
 
 ---
 

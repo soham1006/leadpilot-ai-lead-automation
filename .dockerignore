@@ -1,0 +1,48 @@
+# Version control & editor metadata
+.git
+.gitignore
+.vscode
+.idea
+
+# Python virtual environments & caches
+.venv
+.venv/**
+**/.venv
+**/.venv/**
+venv
+venv/**
+**/venv
+**/venv/**
+__pycache__
+__pycache__/**
+**/__pycache__
+**/__pycache__/**
+*.py[cod]
+**/*$py.class
+.pytest_cache
+.pytest_cache/**
+**/.pytest_cache
+**/.pytest_cache/**
+.mypy_cache
+.ruff_cache
+
+# Node dependencies & frontend build artifacts
+node_modules
+node_modules/**
+**/node_modules
+**/node_modules/**
+frontend/dist
+frontend/.vite
+
+# Local SQLite databases & logs
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+
+# Secrets & local environment overrides (never bake into images)
+.env
+.env.*
+!.env.example
